@@ -1,6 +1,9 @@
 package com.photo.editor.core.navigation
 
 sealed class Screen(val route: String) {
+    object Splash : Screen("splash")
+    object Language : Screen("language")
+    object Onboarding : Screen("onboarding")
     object Permission : Screen("permission")
     object Home : Screen("home")
     object EditPhoto : Screen("edit_photo")

@@ -137,6 +137,7 @@
     <string name="desc_delete">Delete</string>
     <string name="desc_rotate">Rotate</string>
     <string name="desc_back">Back</string>
+    <string name="please_wait">Please wait...</string>
 
     <!-- Blur Tool -->
     <string name="btn_blur">Blur</string>
@@ -257,4 +258,149 @@
     <string name="filter_green">Green</string>
     <string name="filter_red">Red</string>
     <string name="filter_blue">Blue</string>
+
+    <!-- Generic Buttons/Labels -->
+    <string name="btn_skip">Skip</string>
+    <string name="btn_next">Next</string>
+    <string name="btn_get_started">Get Started</string>
+    <string name="btn_exit">Exit</string>
+    <string name="label_ad">AD</string>
+    <string name="coming_soon_desc">This feature is currently under development.</string>
+
+    <!-- Home Screen -->
+    <string name="home_tool_edit_photo">Edit Photo</string>
+    <string name="home_tool_edit_photo_desc">Enhance, filter &amp; perfect your photos.</string>
+    <string name="home_tool_bg_remover">BG Remover</string>
+    <string name="home_tool_bg_remover_desc">Remove backgrounds instantly.</string>
+    <string name="home_tool_image_converter">Image Converter</string>
+    <string name="home_tool_image_converter_desc">Compress Resize, &amp; convert Image</string>
+    <string name="home_tool_image_scanner">Image Scanner</string>
+    <string name="home_tool_image_scanner_desc">Scan documents with smart detection.</string>
+    <string name="home_welcome_to">Welcome to </string>
+    <string name="home_what_will_you_create">What will you create today?</string>
+    <string name="home_my_creations">My Creations</string>
+    <string name="home_my_creations_desc">View your saved edits.</string>
+    <string name="dialog_exit_title">Exit App</string>
+    <string name="dialog_exit_message">Are you sure you want to exit the app?</string>
+
+    <!-- Onboarding Screen -->
+    <string name="onboarding_title_1">Welcome to PixelFlow</string>
+    <string name="onboarding_desc_1">Create stunning photos with powerful editing tools, beautiful filters, and professional adjustments—all in one place.</string>
+    <string name="onboarding_title_2">Transform Every Photo</string>
+    <string name="onboarding_desc_2">Bring out the best in every shot with professional adjustments, beautiful filters, and one-tap enhancements.</string>
+    <string name="onboarding_title_3">Create Without Limits</string>
+    <string name="onboarding_desc_3">Crop, adjust, add text, apply filters, draw, and express your creativity with powerful editing tools.</string>
+    <string name="onboarding_title_4">Ready to Create?</string>
+    <string name="onboarding_desc_4">Start editing your photos with PixelFlow and turn every moment into something unforgettable.</string>
+    <string name="brand_name">PixelFlow</string>
+    <string name="brand_studio">Creative Studio</string>
+    <string name="onboarding_welcome_sub">Welcome to</string>
+
+    <!-- Image Converter -->
+    <string name="conv_compress_title">Compress Image</string>
+    <string name="conv_quality">Compression Quality</string>
+    <string name="conv_low">Low</string>
+    <string name="conv_high">High</string>
+    <string name="conv_original_size">Original Size</string>
+    <string name="conv_estimated_size">Estimated Size</string>
+    <string name="conv_select_format">Select Output Format</string>
+    <string name="conv_dimensions">Dimensions (px)</string>
+    <string name="conv_presets">Presets</string>
+    <string name="btn_compress_save">Compress and Save</string>
+
+    <!-- Creations -->
+    <string name="creations_empty">No creations yet</string>
+
+    <!-- Gallery -->
+    <string name="gallery_title">Select Photo</string>
+    <string name="gallery_empty">No photos found</string>
+    <string name="gallery_all">All</string>
+
+    <!-- Language -->
+    <string name="lang_select_title">Select Language</string>
+    <string name="lang_select_subtitle">Choose your preferred Language\nfor the best Experience!</string>
+
+    <!-- Permission -->
+    <string name="perm_title">Photo Access Required</string>
+    <string name="perm_desc">Please allow access to your photos to select and use images.</string>
+    <string name="perm_denied_twice_desc">You have denied photo access. Please allow access in Settings to select and use images.</string>
+    <string name="perm_privacy_note">We don\'t collect or share your photos.</string>
+    <string name="perm_item_title_1">Select &amp; Edit Photos</string>
+    <string name="perm_item_desc_1">Choose photos from your gallery to edit and enhance.</string>
+    <string name="perm_item_title_2">Save Your Creations</string>
+    <string name="perm_item_desc_2">Save edited photos directly to your gallery.</string>
+    <string name="perm_item_title_3">Your Privacy Matters</string>
+    <string name="perm_item_desc_3">We only access your media to help you edit. Your data stays on your device.</string>
+    <string name="btn_allow_access">Allow Access</string>
+    <string name="btn_open_settings">Open Settings</string>
+    <string name="limited_access_title">Limited Photo Access</string>
+    <string name="limited_access_desc">Some photos may be hidden. Allow full access to view your entire library.</string>
+    <string name="btn_allow_all">Allow All</string>
+    <string name="btn_allow_open_setting">Allow Open Setting</string>
+
+    <!-- Camera Permission -->
+    <string name="camera_perm_title">Use Your Camera</string>
+    <string name="camera_perm_desc">Capture photos instantly and edit them with PixelFlow’s powerful tools.</string>
+    <string name="camera_perm_denied_twice_title">Camera Access Required</string>
+    <string name="camera_perm_denied_twice_desc">You have denied camera access. Please allow access in Settings to capture photos.</string>
+    <string name="btn_allow">Allow</string>
+    <string name="btn_not_now">Not now</string>
+    <string name="camera_perm_privacy_note">Your photos are safe with us.</string>
+
+    <!-- Splash -->
+    <string name="splash_ads_note">This action may contain ads</string>
+
+    <!-- Background Remover -->
+    <string name="bg_remover_title">Bg Remove</string>
+    <string name="bg_remover_manual_refine">Manual Refine</string>
+    <string name="bg_remover_background">Background</string>
+    <string name="bg_remover_adjustment">Adjustment</string>
+    <string name="bg_remover_removing">Removing Background...</string>
+    <string name="bg_remover_discard_title">Discard changes?</string>
+    <string name="bg_remover_discard_msg">Are you sure you want to discard your changes?</string>
+    <string name="bg_remover_discard_btn">Discard</string>
+    <string name="bg_remover_undo_stroke">Undo Stroke</string>
+    <string name="bg_remover_redo_stroke">Redo Stroke</string>
+    <string name="bg_remover_restore">Restore</string>
+    <string name="bg_remover_size">Size</string>
+    <string name="bg_remover_colors">Colors</string>
+    <string name="bg_remover_images">Images</string>
+    <string name="bg_remover_none">None</string>
+    <string name="bg_remover_adjustment_hint">Pinch to Resize • Drag to Reposition</string>
+    <string name="bg_remover_step_analyzing">Analyzing image</string>
+    <string name="bg_remover_step_detecting">Detecting subject</string>
+    <string name="bg_remover_step_removing">Removing background</string>
+    <string name="bg_remover_step_finalizing">Finalizing result</string>
+    <string name="bg_remover_processing">Processing...</string>
+    <string name="bg_remover_error_no_foreground">No foreground detected: Background could not be removed</string>
+    <string name="bg_remover_error_failed">Failed to remove background</string>
+    <string name="bg_remover_retry">Retry</string>
+    <string name="bg_remover_refine">Refine</string>
+    <string name="bg_remover_done">Done</string>
+    <string name="bg_remover_wait_desc">Please wait, this may take a few seconds.</string>
+
+    <!-- Editor -->
+    <string name="editor_discard_title">Discard changes?</string>
+    <string name="editor_discard_msg">Are you sure you want to discard your changes and go back?</string>
+    <string name="editor_btn_discard">Discard</string>
+    <string name="editor_label_filter">Filter</string>
+    <string name="editor_label_effects">Effects</string>
+    <string name="editor_desc_compare">Compare</string>
+
+    <!-- Gallery -->
+    <string name="gallery_label_camera">Camera</string>
+
+    <!-- Success/Titles -->
+    <string name="toast_resized_success">Image resized successfully!</string>
+    <string name="toast_compressed_success">Image compressed successfully!</string>
+    <string name="toast_converted_success">Image converted successfully!</string>
+    <string name="screen_title_resize">Resize Image</string>
+    <string name="screen_title_compress">Compress Image</string>
+    <string name="screen_title_convert">Convert Image</string>
+    <string name="label_height">Height</string>
+    <string name="label_keep_aspect_ratio">Keep Aspect Ratio</string>
+    <string name="btn_resize_save">Resize and Save</string>
+    <string name="btn_convert_now">Convert Now</string>
+    <string name="bg_remover_erase">Erase</string>
+    <string name="bg_remover_brush_size">Brush Size</string>
 </resources>

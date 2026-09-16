@@ -7,55 +7,115 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
+import androidx.navigation.toRoute
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
-import com.photo.editor.core.navigation.Screen
 import android.graphics.BitmapFactory
-import com.photo.editor.core.repository.CreationsRepository
 import org.koin.compose.koinInject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import com.photo.editor.presentation.common.PlaceholderScreen
-import com.photo.editor.presentation.editor.EditorScreen
-import com.photo.editor.presentation.gallery.GalleryScreen
-import com.photo.editor.presentation.home.HomeScreen
-import com.photo.editor.presentation.permission.PermissionScreen
-import com.photo.editor.presentation.preview.PreviewScreen
-import com.photo.editor.presentation.creations.MyCreationsScreen
-import com.photo.editor.presentation.bgremove.BackgroundRemoverScreen
-import com.photo.editor.presentation.converter.ImageConverterScreen
-import com.photo.editor.presentation.converter.ConvertImageScreen
-import com.photo.editor.presentation.converter.CompressImageScreen
-import com.photo.editor.presentation.converter.ResizeImageScreen
+import com.photo.editor.presentation.screens.common.PlaceholderScreen
+import com.photo.editor.presentation.screens.editor.EditorScreen
+import com.photo.editor.presentation.screens.gallery.GalleryScreen
+import com.photo.editor.presentation.screens.home.HomeScreen
+import com.photo.editor.presentation.screens.permission.PermissionScreen
+import com.photo.editor.presentation.screens.preview.PreviewScreen
+import com.photo.editor.presentation.screens.creations.MyCreationsScreen
+import com.photo.editor.presentation.screens.bgremove.BackgroundRemoverScreen
+import com.photo.editor.presentation.screens.converter.ImageConverterScreen
+import com.photo.editor.presentation.screens.converter.ConvertImageScreen
+import com.photo.editor.presentation.screens.converter.CompressImageScreen
+import com.photo.editor.presentation.screens.converter.ResizeImageScreen
+import com.photo.editor.presentation.screens.converter.ImageFormat
+import com.photo.editor.presentation.screens.splash.SplashScreen
+import com.photo.editor.presentation.screens.language.LanguageScreen
+import com.photo.editor.presentation.screens.onboarding.OnboardingScreen
+import com.photo.editor.core.navigation.Routes
+import com.photo.editor.R
 
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.core.net.toUri
 
 @Composable
 fun NavGraph(
+    activity: ComponentActivity,
     navController: NavHostController,
-    startDestination: String = Screen.Permission.route,
+    startDestination: Routes = Routes.Splash,
 ) {
     NavHost(
         navController = navController,
         startDestination = startDestination
     ) {
-        composable(Screen.Permission.route) {
+        composable<Routes.Splash> {
+            SplashScreen(
+                activity = activity,
+                onNavigateNext = { state ->
+                    when (state) {
+                        is com.photo.editor.presentation.screens.splash.NavigationState.NavigateToLanguage -> {
+                            navController.navigate(Routes.Language) {
+                                popUpTo(Routes.Splash) { inclusive = true }
+                            }
+                        }
+                        is com.photo.editor.presentation.screens.splash.NavigationState.NavigateToOnboarding -> {
+                            navController.navigate(Routes.Onboarding) {
+                                popUpTo(Routes.Splash) { inclusive = true }
+                            }
+                        }
+                        is com.photo.editor.presentation.screens.splash.NavigationState.NavigateToHome -> {
+                            navController.navigate(Routes.Home) {
+                                popUpTo(Routes.Splash) { inclusive = true }
+                            }
+                        }
+                        is com.photo.editor.presentation.screens.splash.NavigationState.NavigateToMain -> {
+                            navController.navigate(Routes.Home) {
+                                popUpTo(Routes.Splash) { inclusive = true }
+                            }
+                        }
+                        com.photo.editor.presentation.screens.splash.NavigationState.Idle -> {
+                            // Do nothing
+                        }
+                        else -> {
+                            // Handle other states like ADFailed if needed
+                        }
+                    }
+                }
+            )
+        }
+        composable<Routes.Language> {
+            LanguageScreen(
+                onProceed = {
+                    navController.navigate(Routes.Onboarding) {
+                        popUpTo(Routes.Language) { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable<Routes.Onboarding> {
+            OnboardingScreen(
+                onFinish = {
+                    navController.navigate(Routes.Home) {
+                        popUpTo(Routes.Onboarding) { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable<Routes.Permission> {
             PermissionScreen {
-                navController.navigate(Screen.Home.route) {
-                    popUpTo(Screen.Permission.route) { inclusive = true }
+                navController.navigate(Routes.Home) {
+                    popUpTo(Routes.Permission) { inclusive = true }
                 }
             }
         }
-        composable(Screen.Home.route) {
+        composable<Routes.Home> {
             val context = LocalContext.current
-            val creationsRepository = koinInject<CreationsRepository>()
+            val saveImageUseCase = koinInject<com.photo.editor.domain.usecase.SaveImageUseCase>()
             val scannerLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.StartIntentSenderForResult()
             ) { result ->
@@ -66,12 +126,11 @@ fun NavGraph(
                             val inputStream = context.contentResolver.openInputStream(uri)
                             val bitmap = BitmapFactory.decodeStream(inputStream)
                             if (bitmap != null) {
-                                val savedUri = creationsRepository.saveBitmap(bitmap)
+                                val savedUri = saveImageUseCase.saveBitmap(bitmap, "SCAN")
                                 if (savedUri != null) {
-                                    val encodedSavedUri = Uri.encode(savedUri.toString())
                                     launch(Dispatchers.Main) {
-                                        navController.navigate("preview/$encodedSavedUri") {
-                                            popUpTo(Screen.Home.route)
+                                        navController.navigate(Routes.Preview(savedUri.toString())) {
+                                            popUpTo(Routes.Home)
                                         }
                                     }
                                 }
@@ -82,214 +141,172 @@ fun NavGraph(
             }
 
             HomeScreen(
-                onToolClick = { screen ->
-                    when (screen) {
-                        Screen.EditPhoto -> navController.navigate("gallery")
-                        Screen.RemoveBackground -> navController.navigate("gallery_bg_remove")
-                        Screen.ImageScanner -> {
-                            val options = GmsDocumentScannerOptions.Builder()
-                                .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
-                                .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
-                                .setGalleryImportAllowed(true)
-                                .build()
-
-                            GmsDocumentScanning.getClient(options)
-                                .getStartScanIntent(context as Activity)
-                                .addOnSuccessListener { intentSender ->
-                                    scannerLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
-                                }
-                        }
-                        else -> navController.navigate(screen.route)
-                    }
+                onToolClick = { route ->
+                    navController.navigate(route)
                 },
             )
         }
-        composable("gallery") {
+        composable<Routes.Gallery> {
             GalleryScreen(
                 onImageSelected = { uri ->
-                    val encodedUri = Uri.encode(uri.toString())
-                    navController.navigate("editor/$encodedUri")
+                    navController.navigate(Routes.Editor(uri.toString()))
                 },
                 onBack = { navController.popBackStack() }
             )
         }
-        composable("gallery_bg_remove") {
+        composable<Routes.GalleryBgRemove> {
             GalleryScreen(
                 onImageSelected = { uri ->
-                    val encodedUri = Uri.encode(uri.toString())
-                    navController.navigate("bg_remove/$encodedUri")
+                    navController.navigate(Routes.BackgroundRemover(uri.toString()))
                 },
                 onBack = { navController.popBackStack() }
             )
         }
-        composable("gallery_convert") {
+        composable<Routes.GalleryConvert> {
             GalleryScreen(
                 onImageSelected = { uri ->
-                    val encodedUri = Uri.encode(uri.toString())
-                    navController.navigate("convert/$encodedUri")
+                    navController.navigate(Routes.ConvertImage(uri.toString()))
                 },
                 onBack = { navController.popBackStack() }
             )
         }
-        composable("gallery_compress") {
+        composable<Routes.GalleryCompress> {
             GalleryScreen(
                 onImageSelected = { uri ->
-                    val encodedUri = Uri.encode(uri.toString())
-                    navController.navigate("compress/$encodedUri")
+                    navController.navigate(Routes.CompressImage(uri.toString()))
                 },
                 onBack = { navController.popBackStack() }
             )
         }
-        composable("gallery_resize") {
+        composable<Routes.GalleryResize> {
             GalleryScreen(
                 onImageSelected = { uri ->
-                    val encodedUri = Uri.encode(uri.toString())
-                    navController.navigate("resize/$encodedUri")
+                    navController.navigate(Routes.ResizeImage(uri.toString()))
                 },
                 onBack = { navController.popBackStack() }
             )
         }
-        composable(
-            route = "bg_remove/{imageUri}",
-            arguments = listOf(navArgument("imageUri") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val uriString = backStackEntry.arguments?.getString("imageUri")
-            val uri = Uri.parse(Uri.decode(uriString))
+        composable<Routes.BackgroundRemover> { backStackEntry ->
+            val route: Routes.BackgroundRemover = backStackEntry.toRoute()
+            val uri = route.imageUri.toUri()
             BackgroundRemoverScreen(
                 imageUri = uri,
                 onNavigateToHome = {
-                    navController.popBackStack(Screen.Home.route, false)
+                    navController.popBackStack(Routes.Home, false)
                 },
                 onSave = { savedUri ->
-                    val encodedSavedUri = Uri.encode(savedUri.toString())
-                    navController.navigate("preview/$encodedSavedUri") {
-                        popUpTo(Screen.Home.route)
+                    navController.navigate(Routes.Preview(savedUri.toString())) {
+                        popUpTo(Routes.Home)
                     }
                 }
             )
         }
-        composable(
-            route = "editor/{imageUri}",
-            arguments = listOf(navArgument("imageUri") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val uriString = backStackEntry.arguments?.getString("imageUri")
-            val uri = Uri.parse(Uri.decode(uriString))
+        composable<Routes.Editor> { backStackEntry ->
+            val route: Routes.Editor = backStackEntry.toRoute()
+            val uri = route.imageUri.toUri()
             EditorScreen(
                 imageUri = uri,
                 onBack = { navController.popBackStack() },
                 onNavigateToHome = {
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Home.route) { inclusive = true }
+                    navController.navigate(Routes.Home) {
+                        popUpTo(Routes.Home) { inclusive = true }
                     }
                 },
                 onSave = { savedUri ->
-                    val encodedSavedUri = Uri.encode(savedUri.toString())
-                    navController.navigate("preview/$encodedSavedUri") {
-                        popUpTo("editor/$uriString") { inclusive = true }
+                    navController.navigate(Routes.Preview(savedUri.toString())) {
+                        popUpTo(Routes.Editor(route.imageUri)) { inclusive = true }
                     }
                 }
             )
         }
-        composable(
-            route = "preview/{imageUri}",
-            arguments = listOf(navArgument("imageUri") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val uriString = backStackEntry.arguments?.getString("imageUri")
-            val uri = Uri.parse(Uri.decode(uriString))
+        composable<Routes.Preview> { backStackEntry ->
+            val route: Routes.Preview = backStackEntry.toRoute()
+            val uri = route.imageUri.toUri()
             PreviewScreen(
                 imageUri = uri,
                 onBack = { 
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Home.route) { inclusive = true }
+                    navController.navigate(Routes.Home) {
+                        popUpTo(Routes.Home) { inclusive = true }
                     }
                 }
             )
         }
-        composable(Screen.CompressImage.route) { PlaceholderScreen("Compress Image") { navController.popBackStack() } }
-        composable(Screen.ResizeImage.route) { PlaceholderScreen("Resize Image") { navController.popBackStack() } }
-        composable(Screen.ImageConverter.route) { 
+        composable<Routes.ImageConverter> { 
             ImageConverterScreen(
-                onToolClick = { screen ->
-                    when (screen) {
-                        Screen.ConvertImage -> navController.navigate("gallery_convert")
-                        Screen.CompressImage -> navController.navigate("gallery_compress")
-                        Screen.ResizeImage -> navController.navigate("gallery_resize")
-                        else -> navController.navigate(screen.route)
-                    }
+                onToolClick = { route ->
+                    navController.navigate(route)
                 },
                 onBack = { navController.popBackStack() }
             )
         }
-        composable(
-            route = "resize/{imageUri}",
-            arguments = listOf(navArgument("imageUri") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val context = LocalContext.current
-            val uriString = backStackEntry.arguments?.getString("imageUri")
-            val uri = Uri.parse(Uri.decode(uriString))
-            ResizeImageScreen(
-                imageUri = uri,
-                onBack = { navController.popBackStack() },
-                onSuccess = { savedUri ->
-                    val encodedSavedUri = Uri.encode(savedUri.toString())
-                    Toast.makeText(context, "Image resized successfully!", Toast.LENGTH_SHORT).show()
-                    navController.navigate("preview/$encodedSavedUri") {
-                        popUpTo(Screen.Home.route)
-                    }
-                }
-            )
-        }
-        composable(
-            route = "compress/{imageUri}",
-            arguments = listOf(navArgument("imageUri") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val context = LocalContext.current
-            val uriString = backStackEntry.arguments?.getString("imageUri")
-            val uri = Uri.parse(Uri.decode(uriString))
-            CompressImageScreen(
-                imageUri = uri,
-                onBack = { navController.popBackStack() },
-                onSuccess = { savedUri ->
-                    val encodedSavedUri = Uri.encode(savedUri.toString())
-                    Toast.makeText(context, "Image compressed successfully!", Toast.LENGTH_SHORT).show()
-                    navController.navigate("preview/$encodedSavedUri") {
-                        popUpTo(Screen.Home.route)
-                    }
-                }
-            )
-        }
-        composable(
-            route = "convert/{imageUri}",
-            arguments = listOf(navArgument("imageUri") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val context = LocalContext.current
-            val uriString = backStackEntry.arguments?.getString("imageUri")
-            val uri = Uri.parse(Uri.decode(uriString))
-            ConvertImageScreen(
-                imageUri = uri,
-                onBack = { navController.popBackStack() },
-                onSuccess = { savedUri, format ->
-                    Toast.makeText(context, "Image converted successfully!", Toast.LENGTH_SHORT).show()
-                    if (format == com.photo.editor.presentation.converter.ImageFormat.PDF) {
-                        navController.navigate(Screen.Home.route) {
-                            popUpTo(Screen.Home.route) { inclusive = true }
-                        }
-                    } else {
-                        val encodedSavedUri = Uri.encode(savedUri.toString())
-                        navController.navigate("preview/$encodedSavedUri") {
-                            popUpTo(Screen.Home.route)
+        composable<Routes.ResizeImage> { backStackEntry ->
+            val route: Routes.ResizeImage = backStackEntry.toRoute()
+            if (route.imageUri == null) {
+                PlaceholderScreen(stringResource(R.string.screen_title_resize)) { navController.popBackStack() }
+            } else {
+                val context = LocalContext.current
+                val uri = route.imageUri.toUri()
+                ResizeImageScreen(
+                    imageUri = uri,
+                    onBack = { navController.popBackStack() },
+                    onSuccess = { savedUri ->
+                        Toast.makeText(context, R.string.toast_resized_success, Toast.LENGTH_SHORT).show()
+                        navController.navigate(Routes.Preview(savedUri.toString())) {
+                            popUpTo(Routes.Home)
                         }
                     }
-                }
-            )
+                )
+            }
         }
-        composable(Screen.ConvertImage.route) { PlaceholderScreen("Convert Image") { navController.popBackStack() } }
-        composable(Screen.MyCreations.route) { 
+        composable<Routes.CompressImage> { backStackEntry ->
+            val route: Routes.CompressImage = backStackEntry.toRoute()
+            if (route.imageUri == null) {
+                PlaceholderScreen(stringResource(R.string.screen_title_compress)) { navController.popBackStack() }
+            } else {
+                val context = LocalContext.current
+                val uri = route.imageUri.toUri()
+                CompressImageScreen(
+                    imageUri = uri,
+                    onBack = { navController.popBackStack() },
+                    onSuccess = { savedUri ->
+                        Toast.makeText(context, R.string.toast_compressed_success, Toast.LENGTH_SHORT).show()
+                        navController.navigate(Routes.Preview(savedUri.toString())) {
+                            popUpTo(Routes.Home)
+                        }
+                    }
+                )
+            }
+        }
+        composable<Routes.ConvertImage> { backStackEntry ->
+            val route: Routes.ConvertImage = backStackEntry.toRoute()
+            if (route.imageUri == null) {
+                PlaceholderScreen(stringResource(R.string.screen_title_convert)) { navController.popBackStack() }
+            } else {
+                val context = LocalContext.current
+                val uri = route.imageUri.toUri()
+                ConvertImageScreen(
+                    imageUri = uri,
+                    onBack = { navController.popBackStack() },
+                    onSuccess = { savedUri, format ->
+                        Toast.makeText(context, R.string.toast_converted_success, Toast.LENGTH_SHORT).show()
+                        if (format == ImageFormat.PDF) {
+                            navController.navigate(Routes.Home) {
+                                popUpTo(Routes.Home) { inclusive = true }
+                            }
+                        } else {
+                            navController.navigate(Routes.Preview(savedUri.toString())) {
+                                popUpTo(Routes.Home)
+                            }
+                        }
+                    }
+                )
+            }
+        }
+        composable<Routes.MyCreations> { 
             MyCreationsScreen(
                 onBack = { navController.popBackStack() },
                 onImageClick = { uri ->
-                    val encodedUri = Uri.encode(uri.toString())
-                    navController.navigate("preview/$encodedUri")
+                    navController.navigate(Routes.Preview(uri.toString()))
                 }
             )
         }

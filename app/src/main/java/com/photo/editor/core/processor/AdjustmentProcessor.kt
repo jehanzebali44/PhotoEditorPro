@@ -1,7 +1,7 @@
 package com.photo.editor.core.processor
 
 import androidx.compose.ui.graphics.ColorMatrix
-import com.photo.editor.presentation.editor.viewmodel.AdjustmentType
+import com.photo.editor.domain.model.AdjustmentType
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin

@@ -1,6 +1,7 @@
 package com.photo.editor
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -15,13 +16,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.navigation.compose.rememberNavController
-import com.photo.editor.core.navigation.Screen
+import com.photo.editor.core.navigation.Routes
 import com.photo.editor.presentation.navigation.NavGraph
-import com.photo.editor.ui.theme.PhotoEditorTheme
+import com.photo.editor.core.ui.theme.PhotoEditorTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        PhotoEditorApp.isSplashShowing = true
+
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.BLACK),
             navigationBarStyle = SystemBarStyle.dark(Color.BLACK)
@@ -30,17 +33,14 @@ class MainActivity : ComponentActivity() {
             PhotoEditorTheme {
                 val navController = rememberNavController()
                 
-                val startDestination = if (hasRequiredPermissions()) {
-                    Screen.Home.route
-                } else {
-                    Screen.Permission.route
-                }
+                val startDestination = Routes.Splash
 
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
                     NavGraph(
+                        activity = this@MainActivity,
                         navController = navController,
                         startDestination = startDestination
                     )

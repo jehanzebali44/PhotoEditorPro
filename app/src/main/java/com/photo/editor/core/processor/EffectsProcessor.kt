@@ -1,7 +1,7 @@
 package com.photo.editor.core.processor
 
 import android.graphics.*
-import com.photo.editor.presentation.editor.viewmodel.EffectType
+import com.photo.editor.domain.model.EffectType
 import kotlin.math.*
 
 object EffectsProcessor {

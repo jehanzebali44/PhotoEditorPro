@@ -1,7 +1,7 @@
 package com.photo.editor.core.processor
 
 import androidx.compose.ui.graphics.ColorMatrix
-import com.photo.editor.presentation.editor.viewmodel.FilterType
+import com.photo.editor.domain.model.FilterType
 
 object FilterProcessor {
 
